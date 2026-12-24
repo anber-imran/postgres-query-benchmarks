@@ -40,8 +40,8 @@ def run(db, size, repeats):
     db.execute("SET jit = off")
     db.execute("SET max_parallel_workers_per_gather = 0")
     db.execute("""CREATE TEMP TABLE attempts AS
-        SELECT n AS id, (n * 37::bigint) % 10000 AS learner,
-               (n * 13::bigint) % 53 AS topic, (n * 71::bigint) % 101 AS score
+        SELECT n AS id, (n * 37::bigint) %% 10000 AS learner,
+               (n * 13::bigint) %% 53 AS topic, (n * 71::bigint) %% 101 AS score
         FROM generate_series(1,%s::int) n""", (size,))
     db.execute("VACUUM ANALYZE pg_temp.attempts")
     result = dict(rows=size, repeats=repeats, version=db.execute("SHOW server_version").fetchone()[0],
