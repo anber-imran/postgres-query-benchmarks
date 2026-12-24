@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: demo
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      retries: 30
+  bench:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:demo@db/postgres
+    volumes: ["./results:/app/results"]
+    depends_on:
+      db:
+        condition: service_healthy
